@@ -5,7 +5,7 @@ go 1.26
 require (
 	github.com/anatol/vmtest v0.0.0-20260509163454-0d3e5bd9399c
 	github.com/beevik/ntp v1.5.0
-	github.com/gokrazy/internal v0.0.0-20260625065634-6994f9152c44
+	github.com/gokrazy/internal v0.0.0-20261128123317-01432452f84a
 	github.com/google/gopacket v1.1.19
 	github.com/google/renameio/v2 v2.0.2
 	github.com/kenshaw/evdev v0.1.0
