@@ -121,7 +121,7 @@ replace %s => %s
 		// results in wiring up the devices using SCSI in a way that the
 		// router7 kernel config does not support.
 		// TODO: update kernel config and switch to Disks:
-		"-drive", "file="+diskImage+",format=raw",
+		"-drive", "file="+diskImage+",format=raw,if=virtio",
 	)
 
 	opts := vmtest.QemuOptions{
