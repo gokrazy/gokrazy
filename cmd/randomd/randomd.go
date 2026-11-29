@@ -38,17 +38,17 @@ func seed() error {
 		log.Printf("seeding RNG from /perm/random.seed")
 	}
 
+	// See <linux/random.h>, struct rand_pool_info
 	entropy := struct {
-		entropyCount int64
-		bufSize      int64
+		entropyCount int32
+		bufSize      int32
 		buf          [512]byte
 	}{
-		entropyCount: int64(len(seed) * 8),
-		bufSize:      int64(len(seed)),
+		entropyCount: int32(len(seed) * 8),
+		bufSize:      int32(len(seed)),
 	}
 	copy(entropy.buf[:], seed)
-	const RNDADDENTROPY = 0x40085203
-	if _, _, errno := unix.Syscall(unix.SYS_IOCTL, rf.Fd(), RNDADDENTROPY, uintptr(unsafe.Pointer(&entropy))); errno != 0 {
+	if _, _, errno := unix.Syscall(unix.SYS_IOCTL, rf.Fd(), unix.RNDADDENTROPY, uintptr(unsafe.Pointer(&entropy))); errno != 0 {
 		return errno
 	}
 
