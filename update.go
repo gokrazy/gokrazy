@@ -109,9 +109,22 @@ func modifyCmdline(replace func([]byte) []byte) error {
 		// This file might not be present yet when using a recent gokrazy
 		// installation with an older gokr-packer.
 		log.Printf("updating systemd-boot config: %v", err)
-		return nil
+	} else if err := modifyCmdlineFile(f, offset, length, replace); err != nil {
+		return err
 	}
-	if err := modifyCmdlineFile(f, offset, length, replace); err != nil {
+	// f.Sync() does everything f.Close() would, but more reliably:
+	//
+	// 1. f.Close() only writes the kernel’s page cache to device
+	//    when the last open file descriptor closes, so calling f.Sync()
+	//    explicitly makes our behavior independent of user code.
+	//    (Because reboot(2) discards the page cache without writing it back,
+	//     without the f.Sync(), we might reboot into the old root file system.)
+	//
+	// 2. On Linux, close(2) on block devices returns 0 unconditionally,
+	//    meaning write errors are not reported during updates.
+	//
+	// 3. For storage devices that have their own cache, f.Sync() flushes it.
+	if err := f.Sync(); err != nil {
 		return err
 	}
 	return f.Close()
