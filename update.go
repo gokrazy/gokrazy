@@ -377,13 +377,9 @@ func powerHandler(w http.ResponseWriter, r *http.Request, operationName, powerMs
 
 	rc := http.NewResponseController(w)
 
-	if r.FormValue("async") == "true" {
+	async := r.FormValue("async") == "true"
+	if async {
 		log.Printf("Asynchronous %s requested", operationName)
-		go func() {
-			start := time.Now()
-			killSupervisedServicesAndUmountPerm(signalDelay)
-			log.Printf("All services killed in %s\n", time.Since(start))
-		}()
 	} else {
 		log.Printf("Synchronous %s requested", operationName)
 		start := time.Now()
@@ -397,6 +393,11 @@ func powerHandler(w http.ResponseWriter, r *http.Request, operationName, powerMs
 
 	go func() {
 		time.Sleep(time.Second) // give the http response some time to be sent
+		if async {
+			start := time.Now()
+			killSupervisedServicesAndUmountPerm(signalDelay)
+			log.Printf("All services killed in %s", time.Since(start))
+		}
 		if err := powerFunc(); err != nil {
 			log.Printf("could not %s: %v", operationName, err)
 		}
