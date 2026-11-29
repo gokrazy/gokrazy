@@ -17,7 +17,8 @@ func kexecReboot() error {
 		return err
 	}
 
-	if err := syscall.Mount(rootdev.Partition(rootdev.Boot), tmpdir, "vfat", 0, ""); err != nil {
+	// Open the boot partition read-only to not set the dirty bit.
+	if err := syscall.Mount(rootdev.Partition(rootdev.Boot), tmpdir, "vfat", syscall.MS_RDONLY, ""); err != nil {
 		return err
 	}
 
