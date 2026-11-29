@@ -1,66 +1,33 @@
 package main
 
 import (
-	"fmt"
 	"log"
 	"os"
 	"os/exec"
 	"syscall"
-	"unsafe"
+
+	"golang.org/x/sys/unix"
 )
-
-type capHeader struct {
-	version uint32
-	pid     int
-}
-
-type capData struct {
-	effective   uint32
-	permitted   uint32
-	inheritable uint32
-}
-
-type caps struct {
-	hdr  capHeader
-	data [2]capData
-}
-
-func getCaps() (caps, error) {
-	var c caps
-
-	// Get capability version
-	if _, _, errno := syscall.Syscall(syscall.SYS_CAPGET, uintptr(unsafe.Pointer(&c.hdr)), uintptr(unsafe.Pointer(nil)), 0); errno != 0 {
-		return c, fmt.Errorf("SYS_CAPGET: %v", errno)
-	}
-
-	// Get current capabilities
-	if _, _, errno := syscall.Syscall(syscall.SYS_CAPGET, uintptr(unsafe.Pointer(&c.hdr)), uintptr(unsafe.Pointer(&c.data[0])), 0); errno != 0 {
-		return c, fmt.Errorf("SYS_CAPGET: %v", errno)
-	}
-
-	return c, nil
-}
 
 // mustDropPrivileges executes the program in a child process, dropping root
 // privileges, but retaining the CAP_SYS_TIME capability to change the system
 // clock.
 func mustDropPrivileges(rtc, timefile *os.File) {
-	// From include/uapi/linux/capability.h:
-	// Allow setting the real-time clock
-	const CAP_SYS_TIME = 25
-
-	caps, err := getCaps()
-	if err != nil {
-		log.Fatal(err)
+	// Get current capabilities
+	hdr := unix.CapUserHeader{
+		Version: unix.LINUX_CAPABILITY_VERSION_3,
+	}
+	var data [2]unix.CapUserData
+	if err := unix.Capget(&hdr, &data[0]); err != nil {
+		log.Fatalf("SYS_CAPGET: %v", err)
 	}
 
 	// Add CAP_SYS_TIME to the permitted and inheritable capability mask,
 	// otherwise we will not be able to add it to the ambient capability mask.
-	caps.data[0].permitted |= 1 << uint(CAP_SYS_TIME)
-	caps.data[0].inheritable |= 1 << uint(CAP_SYS_TIME)
-
-	if _, _, errno := syscall.Syscall(syscall.SYS_CAPSET, uintptr(unsafe.Pointer(&caps.hdr)), uintptr(unsafe.Pointer(&caps.data[0])), 0); errno != 0 {
-		log.Fatalf("SYS_CAPSET: %v", errno)
+	data[0].Permitted |= 1 << uint(unix.CAP_SYS_TIME)
+	data[0].Inheritable |= 1 << uint(unix.CAP_SYS_TIME)
+	if err := unix.Capset(&hdr, &data[0]); err != nil {
+		log.Fatalf("SYS_CAPSET: %v", err)
 	}
 
 	cmd := exec.Command(os.Args[0], os.Args[1:]...)
@@ -80,7 +47,7 @@ func mustDropPrivileges(rtc, timefile *os.File) {
 			Uid: 65534,
 			Gid: 65534,
 		},
-		AmbientCaps: []uintptr{CAP_SYS_TIME},
+		AmbientCaps: []uintptr{unix.CAP_SYS_TIME},
 	}
 	log.Fatal(cmd.Run())
 }
