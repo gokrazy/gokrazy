@@ -113,7 +113,13 @@ func set(rtc *os.File) error {
 		if fromDHCP {
 			dhcpQueryFailed()
 		}
-		return err
+		return fmt.Errorf("ntp.Query(%s): %v", server, err)
+	}
+	if err := r.Validate(); err != nil {
+		if fromDHCP {
+			dhcpQueryFailed()
+		}
+		return fmt.Errorf("ntp.Validate(%s): %v", server, err)
 	}
 	dhcpFailures = 0
 
