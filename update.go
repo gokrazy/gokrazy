@@ -410,6 +410,13 @@ func killSupervisedServicesAndUmountPerm(signalDelay time.Duration) {
 	if err := syscall.Unmount("/perm", unix.MNT_FORCE); err != nil {
 		log.Printf("unmounting /perm failed: %v", err)
 	}
+
+	// reboot(2) discards the page cache instead of writing it to device.
+	// The umount(2) call above should sync the page cache,
+	// but can fail when processes survive the killSupervisedServices() above,
+	// e.g. a gokrazy/breakglass session, which is started with setsid.
+	// Therefore, we explicitly call sync(2), just to be sure.
+	unix.Sync()
 }
 
 func uploadTemp(w http.ResponseWriter, r *http.Request) {
