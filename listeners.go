@@ -127,8 +127,9 @@ func updateListeners(port, redirectPort string, tlsEnabled bool, tlsConfig *tls.
 			}
 		} else {
 			// "Content" server
+			cop := http.NewCrossOriginProtection()
 			srv = &http.Server{
-				Handler:   http.HandlerFunc(authenticated),
+				Handler:   cop.Handler(http.HandlerFunc(authenticated)),
 				TLSConfig: tlsConfig,
 			}
 		}

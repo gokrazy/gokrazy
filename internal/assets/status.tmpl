@@ -14,21 +14,18 @@
         <td style="display: flex; flex-wrap: wrap; gap: 1em">
 {{ if .Service.Stopped }}
           <form method="POST" action="/restart">
-            <input type="hidden" name="xsrftoken" value="{{ .XsrfToken }}">
             <input type="hidden" name="path" value="{{ .Service.Name }}">
             <input type="hidden" name="supervise" value="once">
             <input type="submit" value="▶ run once">
           </form>
 
           <form method="POST" action="/restart">
-            <input type="hidden" name="xsrftoken" value="{{ .XsrfToken }}">
             <input type="hidden" name="path" value="{{ .Service.Name }}">
             <input type="hidden" name="supervise" value="loop">
             <input type="submit" value="🔁 supervise (run in a loop)">
           </form>
 {{ else }}
           <form method="POST" action="/stop">
-            <input type="hidden" name="xsrftoken" value="{{ .XsrfToken }}">
             <input type="hidden" name="path" value="{{ .Service.Name }}">
             <input type="submit" value="❌ stop">
           </form>

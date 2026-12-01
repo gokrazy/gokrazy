@@ -278,17 +278,10 @@ func initStatus() {
 	http.HandleFunc("/status", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 
-		token := xsrfTokenFromCookies(r.Cookies())
-		if token == 0 {
-			// Only generate a new XSRF token if the old one is expired, so that
-			// loading a different form in the background doesn’t render the
-			// current one unusable.
-			token = xsrfToken()
-		}
-
+		// Keep serving an unused cookie to not break older breakglass(1).
 		http.SetCookie(w, &http.Cookie{
 			Name:     "gokrazy_xsrf",
-			Value:    fmt.Sprintf("%d", token),
+			Value:    "unused_for_compatibility_only",
 			Expires:  time.Now().Add(24 * time.Hour),
 			HttpOnly: true,
 		})
@@ -319,7 +312,6 @@ func initStatus() {
 			SBOMHash        string
 			Hostname        string
 			Model           string
-			XsrfToken       int32
 			FirmwareVersion string
 			Kernel          string
 		}{
@@ -328,7 +320,6 @@ func initStatus() {
 			SBOMHash:        sbomHash,
 			Hostname:        hostname,
 			Model:           model,
-			XsrfToken:       token,
 			FirmwareVersion: firmware,
 			Kernel:          kernel,
 		}); err != nil {
