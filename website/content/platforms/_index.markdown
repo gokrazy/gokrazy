@@ -54,25 +54,26 @@ also a great choice!
 
 ## Continuous Integration (CI) {#ci}
 
-Appliances which are marked in <strong>bold</strong> are tested in the CI
-setup on real hardware and gate new kernel and firmware versions, and hence
-can be considered supported.
+Appliances which are marked in <strong>bold</strong> are tested in the CI setup
+on real hardware and gate new kernel and firmware versions (both
+`gokrazy/kernel` and `gokrazy/kernel.rpi` are tested), and hence can be
+considered supported.
 
 Non-bold appliances are supported in a best-effort way, meaning they might be
 temporarily broken at HEAD.
 
 The leading <code>github.com</code> in front of package import paths has been omitted for space reasons.
 
-| Target    | Hardware    | GOARCH | Kernel package       | Firmware package   | Appliances                                                |
-| --------- | ----------- | ------ | ----------------     | ------------------ | --------------------------------------------------------- |
-| apu2c4    | apu2c4      | amd64  | [rtr7/kernel]        | [rtr7/kernel]      | **[gokrazy/bakery/cmd/bake]**                             |
-|           |             |        |                      |                    | [rtr7/router7]                                            |
-| x86-64    | qemu        | amd64  | [rtr7/kernel]        | [rtr7/kernel]      | **[gokrazy/bakery/cmd/bake]**                             |
-| rpi5b     | raspi5b     | arm64  | [gokrazy/kernel.rpi] | [gokrazy/firmware] | **[gokrazy/bakery/cmd/bake]**<br>[stapelberg/scan2drive]  |
-| rpi4b     | raspi4b     | arm64  | [gokrazy/kernel]     | [gokrazy/firmware] | **[gokrazy/bakery/cmd/bake]**<br>[stapelberg/hmgo]        |
-| rpi3b     | raspi3b     | arm64  | [gokrazy/kernel]     | [gokrazy/firmware] | **[gokrazy/bakery/cmd/bake]**                             |
-| rpi3b+    | raspi3b+    | arm64  | [gokrazy/kernel]     | [gokrazy/firmware] | **[gokrazy/bakery/cmd/bake]**                             |
-| rpizero2w | raspizero2w | arm64  | [gokrazy/kernel]     | [gokrazy/firmware] | **[gokrazy/bakery/cmd/bake]**                             |
+| Target    | Hardware    | GOARCH | Kernel package  | Firmware package   | Appliances                                                |
+| --------- | ----------- | ------ | ----------------| ------------------ | --------------------------------------------------------- |
+| apu2c4    | apu2c4      | amd64  | [rtr7/kernel]   | [rtr7/kernel]      | **[gokrazy/bakery/cmd/bake]**                             |
+|           |             |        |                 |                    | [rtr7/router7]                                            |
+| x86-64    | qemu        | amd64  | [rtr7/kernel]   | [rtr7/kernel]      | **[gokrazy/bakery/cmd/bake]**                             |
+| rpi5b     | raspi5b     | arm64  | [gokrazy/kernel]| [gokrazy/firmware] | **[gokrazy/bakery/cmd/bake]**<br>[stapelberg/scan2drive]  |
+| rpi4b     | raspi4b     | arm64  | [gokrazy/kernel]| [gokrazy/firmware] | **[gokrazy/bakery/cmd/bake]**<br>[stapelberg/hmgo]        |
+| rpi3b     | raspi3b     | arm64  | [gokrazy/kernel]| [gokrazy/firmware] | **[gokrazy/bakery/cmd/bake]**                             |
+| rpi3b+    | raspi3b+    | arm64  | [gokrazy/kernel]| [gokrazy/firmware] | **[gokrazy/bakery/cmd/bake]**                             |
+| rpizero2w | raspizero2w | arm64  | [gokrazy/kernel]| [gokrazy/firmware] | **[gokrazy/bakery/cmd/bake]**                             |
 
 [rtr7/kernel]: https://github.com/rtr7/kernel
 [gokrazy/bakery/cmd/bake]: https://github.com/gokrazy/bakery
