@@ -609,9 +609,15 @@ as a Virtual Machine on Proxmox.
 (Corresponds to the former `-serial_console` gokr-packer flag.)
 
 The `SerialConsole` field controls whether the Linux kernel provides a serial
-console on the Raspberry Pi’s UART0 RX/TX ports (see
-[pinout.xyz](https://pinout.xyz)). To use this serial console, a popular option
-is to connect a USB-to-serial adapter.
+console:
+
+* On the Raspberry Pi 5, the console is provided on the debug UART.  See
+  [Raspberry Pi Debug
+  Probe](https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html)
+  for more info and a commercially available adapter.
+* On older Raspberry Pis, the console is provided on the Raspberry Pi’s UART0
+  RX/TX ports (see [pinout.xyz](https://pinout.xyz)). To use this serial
+  console, a popular option is to connect a USB-to-serial adapter.
 
 Linux supports multiple consoles, but only one can be the default
 console. Kernel messages during boot will be printed to the default
