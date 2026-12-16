@@ -180,10 +180,19 @@ func switchRootPartition(newRootPartition int) error {
 	})
 }
 
+// enableTestbootCmdline arms a test boot of the inactive root partition.
+// maybeSwitchToInactive rewrites gokrazy.try_boot_inactive=1 into
+// gokrazy.switch_on_boot=1 in place and nothing removes the latter (a test boot
+// that never commits leaves it behind, too), so drop a stale one here: every
+// update goes through this step, and otherwise each update would use up 25
+// more bytes of gok's padding until the flag no longer fits.
+func enableTestbootCmdline(b []byte) []byte {
+	b = bytes.ReplaceAll(b, []byte(" gokrazy.switch_on_boot=1"), nil)
+	return addCmdlineFlag(b, "gokrazy.try_boot_inactive=1")
+}
+
 func enableTestboot() error {
-	return modifyCmdline(func(b []byte) []byte {
-		return addCmdlineFlag(b, "gokrazy.try_boot_inactive=1")
-	})
+	return modifyCmdline(enableTestbootCmdline)
 }
 
 func streamRequestTo(path string, offset int64, r io.Reader) error {

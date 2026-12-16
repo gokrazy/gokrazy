@@ -2,6 +2,7 @@ package gokrazy
 
 import (
 	"bytes"
+	"fmt"
 	"regexp"
 	"strings"
 	"testing"
@@ -28,7 +29,7 @@ func rewrite(t *testing.T, b string, replace func([]byte) []byte) string {
 	return string(rep)
 }
 
-func testboot(b []byte) []byte { return addCmdlineFlag(b, "gokrazy.try_boot_inactive=1") }
+func testboot(b []byte) []byte { return enableTestbootCmdline(b) }
 
 func TestEnableTestbootCmdlineTxt(t *testing.T) {
 	got := rewrite(t, testPadded, testboot)
@@ -87,5 +88,33 @@ func TestRewriteCmdlineWithTrailingNewline(t *testing.T) {
 	}
 	if _, err := rewriteCmdline([]byte(old), testboot); err == nil {
 		t.Fatal("a command line without padding grew in place")
+	}
+}
+
+func TestRepeatedTestboots(t *testing.T) {
+	// Replays updates: arming the test boot, maybeSwitchToInactive's rewrite
+	// on the test boot, and /update/switch. The command line must keep fitting
+	// its file no matter how many updates the device goes through.
+	re := regexp.MustCompile(`root=[^ ]+`)
+	for _, b := range []string{testPadded, testLoaderEntry} {
+		for i := 1; i <= 10; i++ {
+			rep, err := rewriteCmdline([]byte(b), enableTestbootCmdline)
+			if err != nil {
+				t.Fatalf("update %d: %v", i, err)
+			}
+			b = string(rep)
+			if !strings.Contains(b, "gokrazy.try_boot_inactive=1") {
+				t.Fatalf("update %d: test boot not armed: %q", i, b)
+			}
+			b = rewrite(t, b, func(b []byte) []byte {
+				return bytes.ReplaceAll(b, []byte("gokrazy.try_boot_inactive=1"), []byte("gokrazy.switch_on_boot=1"))
+			})
+			// The PARTUUID form keeps its length across a switch, as on a real device.
+			root := fmt.Sprintf("root=PARTUUID=60c24cc1-f3f9-427a-8199-4f9f2cab0001/PARTNROFF=%d", i%2)
+			b = rewrite(t, b, func(b []byte) []byte { return re.ReplaceAllLiteral(b, []byte(root)) })
+		}
+		if n := strings.Count(b, "gokrazy.switch_on_boot=1"); n != 1 {
+			t.Fatalf("switch_on_boot flag appears %d times: %q", n, b)
+		}
 	}
 }
